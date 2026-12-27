@@ -1,0 +1,39 @@
+<h2>Usage limits</h2>
+<p class="sub">Example layout · not connected to an account</p>
+<main id="providers"></main>
+<p class="foot">Live usage needs a supported, secure provider connection.</p>
+
+<style>
+  :root { color-scheme: dark; }
+  body { font: 13px "Segoe UI", sans-serif; color: #f5f5f5; }
+  h2 { margin: 0; font-size: 17px; }
+  .sub, .foot, .reset { color: #aaa; }
+  .sub { margin: 4px 0 14px; }
+  main { display: grid; gap: 10px; }
+  section { padding: 11px; border: 1px solid #ffffff20; border-radius: 9px; background: #ffffff08; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .provider { font-size: 14px; font-weight: 600; }
+  .percent { font-variant-numeric: tabular-nums; }
+  .track { height: 6px; margin: 9px 0 7px; border-radius: 8px; background: #ffffff20; overflow: hidden; }
+  .fill { height: 100%; border-radius: inherit; background: var(--accent, #9c8cff); }
+  .reset { font-size: 11px; }
+  .foot { margin: 13px 0 0; font-size: 11px; line-height: 1.4; }
+</style>
+
+<script>
+  const examples = [
+    { name: 'Claude', used: 42, resets: 'Example reset: in 2h 15m' },
+    { name: 'Codex', used: 18, resets: 'Example reset: tomorrow' },
+  ];
+
+  document.querySelector('#providers').replaceChildren(...examples.map(({ name, used, resets }) => {
+    const card = document.createElement('section');
+    card.innerHTML = `<div class="row"><span class="provider"></span><span class="percent"></span></div>
+      <div class="track"><div class="fill"></div></div><div class="reset"></div>`;
+    card.querySelector('.provider').textContent = name;
+    card.querySelector('.percent').textContent = `${100 - used}% remaining`;
+    card.querySelector('.fill').style.width = `${used}%`;
+    card.querySelector('.reset').textContent = resets;
+    return card;
+  }));
+</script>
