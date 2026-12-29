@@ -1,27 +1,51 @@
 # Claude & Codex Usage Widget
 
-A custom widget for [Driftglass](https://github.com/driftglass-tb/driftglass) that puts Claude and Codex usage limits side by side.
+A live usage widget for [Driftglass](https://github.com/driftglass-tb/driftglass). It reads local usage snapshots from Claude Code and Codex through a small localhost reader. The reader does not use or store account tokens, and it never reads prompts or conversation text.
 
-## Status
+## Requirements
 
-This repository is the extension starter. The Driftglass custom widget sandbox can make web requests, but it cannot read local files or reach the parent app. Claude and Codex usage data is exposed through authenticated web-app endpoints rather than documented public usage APIs. Before adding a connector, we need to settle how credentials and session access should work; this widget must not ask users to paste session cookies or API secrets into HTML.
+- Windows 11 with Driftglass
+- Node.js 18 or newer
+- Claude Code for Claude usage
+- Codex CLI for Codex usage
 
-`widget.html` is a standalone layout prototype. Its sample values are labeled as examples and are not live account data.
+## Start the data reader
 
-## Target
+In this folder, run:
 
-- Show Claude and Codex usage windows, remaining percentage, and reset time.
-- Refresh on a modest interval and show clear loading, expired-session, and unavailable states.
-- Keep account credentials out of widget HTML and saved widget data.
-- Work as a Driftglass custom code widget, using `widget.load()` / `widget.save()` only for non-secret preferences.
+```powershell
+node server.mjs
+```
 
-## Try the layout
+The reader listens only on `127.0.0.1:48733`. It returns only usage percentages, reset times, source timestamps and availability states. Keep it running while the widget is open.
 
-Open `widget.html`, copy its contents, then in Driftglass open **Widgets → Add widget → New widget in code** and paste it. The figures are sample data until a supported connector is implemented.
+## Connect Claude Code
 
-## Development
+Run the included installer from this folder:
 
-The integration should use an explicitly supported, least-privilege source for each provider. Document the data source, required access, refresh behavior, and privacy impact before enabling live usage. Do not bundle tokens or embed session cookies in a widget.
+```powershell
+.\install-claude-statusline.ps1
+```
+
+It adds a Claude Code status-line command and backs up the previous settings file. Restart Claude Code and run a prompt so it can write a quota snapshot. If you already use a custom Claude status line, the installer stops without replacing it; merge the collector with that command manually.
+
+The collector saves only the `five_hour` and `seven_day` rate-limit percentages and reset times supplied to Claude Code's status-line input. If Claude Code does not supply those fields in your version or plan, the widget reports the data as unavailable.
+
+To remove the integration, run `uninstall-claude-statusline.ps1`. It restores the backup created during installation when present.
+
+## Connect Codex
+
+Use Codex normally. The reader scans recent local Codex session records for quota snapshots and reports the short and weekly windows when those records contain them. Some records contain no quota data; the widget shows unavailable rather than inventing values. If needed, point `CODEX_SESSIONS_DIR` at another sessions folder before starting the reader.
+
+## Add the Driftglass widget
+
+Open `widget.html`, copy its contents, then in Driftglass choose **Widgets → Add widget → New widget in code** and paste it. The widget refreshes every 30 seconds. It shows unavailable/stale states when a source has no current snapshot.
+
+## Privacy and limitations
+
+The reader binds to localhost and exposes only quota fields. It allows local widget requests and does not require credentials. Other local browser pages may also be able to request this endpoint while the reader is running, so close the reader when you are not using the widget. Claude web and desktop usage is not collected; this connector is for Claude Code CLI.
+
+These local sources are not official provider APIs. Their fields can change between CLI versions. The Codex data becomes available when Codex records a quota snapshot; Claude data becomes available after the configured status line receives quota fields.
 
 ## License
 
