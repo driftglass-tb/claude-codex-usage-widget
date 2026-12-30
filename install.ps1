@@ -13,7 +13,7 @@ $serverPath = Join-Path $PSScriptRoot 'server.mjs'
 $widgetId = 'claude-codex-usage'
 
 $state = if (Test-Path -LiteralPath $statePath) {
-    Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+    Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json
 } else {
     $null
 }
@@ -36,7 +36,7 @@ if ($null -eq $state.widgets) { $state | Add-Member -NotePropertyName widgets -N
 if ($null -eq $state.custom) { $state | Add-Member -NotePropertyName custom -NotePropertyValue @() -Force }
 
 $existing = @($state.custom | Where-Object { $_.id -eq $widgetId }) | Select-Object -First 1
-$html = Get-Content -LiteralPath $widgetPath -Raw
+$html = [System.IO.File]::ReadAllText($widgetPath)
 if ($existing) {
     $existing.name = 'Claude & Codex usage'
     $existing.size = 'wide'

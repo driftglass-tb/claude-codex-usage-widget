@@ -6,7 +6,7 @@ if (-not $node) { throw 'Node.js is required. Install Node.js 18 or newer, then 
 
 $settings = [pscustomobject]@{}
 if (Test-Path -LiteralPath $settingsPath) {
-    $settings = Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json
+    $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 if ($settings.statusLine) {
     throw "Claude Code already has a statusLine setting. Keep it and merge the usage collector manually; this script will not replace it."

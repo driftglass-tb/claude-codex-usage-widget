@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $settingsPath = Join-Path $env:USERPROFILE '.claude\settings.json'
 if (-not (Test-Path -LiteralPath $settingsPath)) { return }
-$settings = Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json
+$settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $scriptPath = Join-Path $PSScriptRoot 'claude-statusline.mjs'
 if (-not $settings.statusLine -or $settings.statusLine.command -notlike "*$scriptPath*") {
     throw 'The active statusLine is not this widget collector; leaving Claude settings unchanged.'

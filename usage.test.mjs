@@ -83,3 +83,29 @@ test('Claude without quota fields is unavailable, not unconfigured, and keeps an
   assert.equal(claude.short.usedPercent, 23);
   assert.equal(claude.status, 'available');
 });
+
+for (const [name, mark] of [['without', ''], ['with', '\ufeff']]) {
+  test(`Windows PowerShell keeps accents in Claude settings ${name} a byte-order mark`, { skip: process.platform !== 'win32' }, async t => {
+    const { folder, env } = await temporary(t);
+    const settings = join(folder, '.claude', 'settings.json');
+    const run = name => {
+      const { status, stderr } = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script(name)],
+        { cwd: folder, env: { ...env, USERPROFILE: folder, PSModulePath: undefined }, encoding: 'utf8' });
+      assert.equal(status, 0, stderr);
+    };
+    const load = async () => JSON.parse((await readFile(settings, 'utf8')).replace(/^\ufeff/, ''));
+    await mkdir(join(folder, '.claude'));
+    await writeFile(settings, mark + JSON.stringify({ note: 'café 日本語' }));
+
+    run('install-claude-statusline.ps1');
+    const installed = await load();
+    assert.equal(installed.note, 'café 日本語');
+    assert.ok(installed.statusLine);
+
+    // Without a backup, uninstalling rewrites the settings instead of restoring them.
+    await rm(`${settings}.usage-widget.bak`);
+    await writeFile(settings, mark + JSON.stringify(installed));
+    run('uninstall-claude-statusline.ps1');
+    assert.deepEqual(await load(), { note: 'café 日本語' });
+  });
+}
