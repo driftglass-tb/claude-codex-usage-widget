@@ -1,4 +1,16 @@
+param([switch]$TurnOff)
 $ErrorActionPreference = 'Stop'
+
+$serverPath = Join-Path $PSScriptRoot 'server.mjs'
+$runName = 'ClaudeCodexUsage'
+
+if ($TurnOff) {
+    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name $runName -ErrorAction SilentlyContinue
+    Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" |
+        Where-Object { $_.CommandLine -and $_.CommandLine.Contains($serverPath) } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    exit
+}
 
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node) {
@@ -9,7 +21,6 @@ if (-not $node) {
 $folder = Join-Path $env:APPDATA 'Driftglass'
 $statePath = Join-Path $folder 'widgets.json'
 $widgetPath = Join-Path $PSScriptRoot 'widget.html'
-$serverPath = Join-Path $PSScriptRoot 'server.mjs'
 $widgetId = 'claude-codex-usage'
 
 $state = if (Test-Path -LiteralPath $statePath) {
@@ -66,9 +77,14 @@ $temporary = "$statePath.new.json"
 [System.IO.File]::WriteAllText($temporary, ($state | ConvertTo-Json -Depth 100), [System.Text.UTF8Encoding]::new($false))
 Move-Item -LiteralPath $temporary -Destination $statePath -Force
 
+# Start the reader at every sign-in, without a window. A second copy exits because the port is
+# taken, and so does this once the extension is gone.
+$command = 'conhost --headless node "' + $serverPath + '"'
+[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run', $runName, $command)
+
 $client = [System.Net.Sockets.TcpClient]::new()
 try { $client.Connect('127.0.0.1', 48733) } catch {
-    Start-Process -FilePath $node.Source -ArgumentList @('"' + $serverPath + '"') -WindowStyle Hidden
+    Start-Process -FilePath $node.Source -ArgumentList @('"' + $serverPath + '"') -WorkingDirectory $folder -WindowStyle Hidden
 } finally { $client.Dispose() }
 
 $app = Get-Process -Name driftglass -ErrorAction SilentlyContinue | Select-Object -First 1
