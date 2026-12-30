@@ -77,6 +77,7 @@ test('Claude without quota fields is unavailable, not unconfigured, and keeps an
   collect(env, { rate_limits: { five_hour: { used_percentage: 23, resets_at: epochIn(60) } } });
   const saved = await readFile(env.CLAUDE_USAGE_CACHE, 'utf8');
   collect(env, { model: { display_name: 'Example' } });
+  collect(env, { rate_limits: {} });
   assert.equal(await readFile(env.CLAUDE_USAGE_CACHE, 'utf8'), saved);
   const { claude } = await read(t, env);
   assert.equal(claude.short.usedPercent, 23);
