@@ -27,8 +27,13 @@ try {
     const temporary = `${cachePath}.${process.pid}.tmp`;
     await writeFile(temporary, `${JSON.stringify(value)}\n`, { mode: 0o600 });
     await rename(temporary, cachePath);
+  } else {
+    // Record that the collector ran, without replacing an earlier snapshot.
+    await mkdir(dirname(cachePath), { recursive: true });
+    const value = { fetchedAt: new Date().toISOString(), rate_limits: null };
+    await writeFile(cachePath, `${JSON.stringify(value)}\n`, { mode: 0o600, flag: 'wx' });
   }
-} catch { /* Keep the status-line hook quiet if input is not valid JSON. */ }
+} catch { /* Keep the status-line hook quiet if input is not valid JSON or a cache already exists. */ }
 
 const context = data?.context_window;
 const used = context?.used_percentage;

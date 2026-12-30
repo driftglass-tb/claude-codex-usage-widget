@@ -76,7 +76,10 @@ async function newestCodexSnapshot(now = Date.now()) {
             const limits = payload?.rate_limits;
             if (payload?.type !== 'token_count' || !limits || !Number.isFinite(time) || time > now + 60000) continue;
             if (limits.limit_id && limits.limit_id !== 'codex') continue;
-            if (!newest || time > newest.fetchedAt) newest = { fetchedAt: time, ...codexWindows(limits) };
+            if (newest && time <= newest.fetchedAt) continue;
+            const windows = codexWindows(limits);
+            // Sessions on other providers record empty limits; keep the last real snapshot.
+            if (windows.short || windows.long) newest = { fetchedAt: time, ...windows };
           } catch { /* Ignore partial or malformed records. */ }
         }
       } catch { /* A session may be rotating while it is read. */ }
@@ -85,9 +88,15 @@ async function newestCodexSnapshot(now = Date.now()) {
   return newest;
 }
 
-function sourceStatus(source, now) {
-  if (!source.fetchedAt || (!source.short && !source.long)) return 'missing';
-  return now - source.fetchedAt > staleAfterMs ? 'stale' : 'available';
+// Once a window has reset, its recorded percentage no longer applies.
+function currentSource(source, now) {
+  const current = window => (window?.resetsAt && Date.parse(window.resetsAt) <= now ? null : window);
+  const short = current(source.short);
+  const long = current(source.long);
+  let status = 'available';
+  if (!source.fetchedAt || (!source.short && !source.long)) status = 'missing';
+  else if ((!short && !long) || now - source.fetchedAt > staleAfterMs) status = 'stale';
+  return { fetchedAt: source.fetchedAt, short, long, status };
 }
 
 async function usage() {
@@ -97,14 +106,13 @@ async function usage() {
     lastScan = now;
   }
   const codex = cachedCodex || { fetchedAt: null, short: null, long: null };
-  const claude = await readClaude();
-  const claudeStatus = !claude.fetchedAt || (!claude.short && !claude.long)
-    ? 'not-configured'
-    : sourceStatus(claude, now);
+  const claude = currentSource(await readClaude(), now);
+  // The collector writes a cache even without quota fields, so no cache means it has not run.
+  if (!claude.fetchedAt) claude.status = 'not-configured';
   return {
     updatedAt: new Date(now).toISOString(),
-    claude: { ...claude, status: claudeStatus },
-    codex: { ...codex, status: sourceStatus(codex, now) },
+    claude,
+    codex: currentSource(codex, now),
   };
 }
 
