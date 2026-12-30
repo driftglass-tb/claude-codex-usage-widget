@@ -1,6 +1,6 @@
 {
   "name": "Claude & Codex usage",
-  "description": "Show Claude Code and Codex usage limits in the Widgets panel",
+  "description": "Show Claude Code and Codex usage limits in Widgets; requires Node.js 18 or newer",
   "version": "1.2",
   "author": "Driftglass",
   "icon": "E9D9",
