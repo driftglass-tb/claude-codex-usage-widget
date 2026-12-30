@@ -20,5 +20,5 @@ if (Test-Path -LiteralPath $settingsPath) {
     $backupPath = "$settingsPath.usage-widget.bak"
     Copy-Item -LiteralPath $settingsPath -Destination $backupPath -Force
 }
-$settings | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+[System.IO.File]::WriteAllText($settingsPath, ($settings | ConvertTo-Json -Depth 100), [System.Text.UTF8Encoding]::new($false))
 Write-Output 'Claude Code status-line collector installed. Restart Claude Code and run a prompt to refresh usage data.'
