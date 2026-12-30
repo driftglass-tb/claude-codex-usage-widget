@@ -13,6 +13,10 @@ A live usage widget for [Driftglass](https://github.com/driftglass-tb/driftglass
 
 In Driftglass settings, choose **Extensions → Browse catalog** and install **Claude & Codex usage**. Then run **Claude usage limits widget** from the Start menu, which adds the widget and starts the reader. **Set up Claude Code status line** connects Claude Code.
 
+**The reader starts with Windows.** Adding the widget also makes the reader start, hidden, every time you sign in, so the widget keeps working after a restart. If you added the widget with version 1.3 or older, run **Claude usage limits widget** again to get this.
+
+To stop it, run **Turn off Claude usage reader** from the Start menu. That stops the reader and it no longer starts with Windows, until you run **Claude usage limits widget** again. Do this before you remove the extension. Otherwise the startup entry stays behind, where it does nothing. The entry is `ClaudeCodexUsage` in `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`.
+
 The catalog pins a commit of this repository, so changes here reach Driftglass once the catalog points to a newer one. Raise `version` in `extension.json` with each of those.
 
 The rest of this page is for setting it up by hand.
@@ -51,7 +55,7 @@ Open `widget.html`, copy its contents, then in Driftglass choose **Widgets → A
 
 ## Privacy and limitations
 
-The reader binds to localhost and exposes only quota fields. It allows local widget requests and does not require credentials. Other local browser pages may also be able to request this endpoint while the reader is running, so close the reader when you are not using the widget. Claude web and desktop usage is not collected; this connector is for Claude Code CLI.
+The reader binds to localhost and exposes only quota fields. It allows local widget requests and does not require credentials. Other local browser pages may also be able to request this endpoint while the reader is running, so close the reader when you are not using the widget (**Turn off Claude usage reader** if you installed it from Driftglass). Claude web and desktop usage is not collected; this connector is for Claude Code CLI.
 
 These local sources are not official provider APIs. Their fields can change between CLI versions. The Codex data becomes available when Codex records a quota snapshot; Claude data becomes available after the configured status line receives quota fields.
 
