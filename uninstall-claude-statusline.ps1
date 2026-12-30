@@ -11,6 +11,6 @@ if (Test-Path -LiteralPath $backupPath) {
     Copy-Item -LiteralPath $backupPath -Destination $settingsPath -Force
 } else {
     $settings.PSObject.Properties.Remove('statusLine')
-    $settings | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+    [System.IO.File]::WriteAllText($settingsPath, ($settings | ConvertTo-Json -Depth 100), [System.Text.UTF8Encoding]::new($false))
 }
 Write-Output 'Claude Code status-line collector removed.'

@@ -9,6 +9,14 @@ A live usage widget for [Driftglass](https://github.com/driftglass-tb/driftglass
 - Claude Code for Claude usage
 - Codex CLI for Codex usage
 
+## Install from Driftglass
+
+In Driftglass settings, choose **Extensions → Browse catalog** and install **Claude & Codex usage**. Then run **Claude usage limits widget** from the Start menu, which adds the widget and starts the reader. **Set up Claude Code status line** connects Claude Code.
+
+The catalog pins a commit of this repository, so changes here reach Driftglass once the catalog points to a newer one. Raise `version` in `extension.json` with each of those.
+
+The rest of this page is for setting it up by hand.
+
 ## Start the data reader
 
 In this folder, run:
