@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs';
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -66,8 +66,6 @@ async function newestCodexSnapshot(now = Date.now()) {
     for (const name of names.filter(n => n.startsWith('rollout-') && n.endsWith('.jsonl'))) {
       const file = join(folder, name);
       try {
-        // Nothing in a file is newer than the file itself.
-        if (newest && (await stat(file)).mtimeMs < newest.fetchedAt) continue;
         const lines = createInterface({ input: createReadStream(file), crlfDelay: Infinity });
         for await (const line of lines) {
           if (!line.includes('"rate_limits"')) continue;
