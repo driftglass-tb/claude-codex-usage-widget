@@ -135,4 +135,6 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, host, () => console.log(`Usage widget data source listening on http://${host}:${port}/v1/usage`));
+// Driftglass runs this for the native widget, which needs no server.
+if (process.argv.includes('--once')) console.log(JSON.stringify(await usage()));
+else server.listen(port, host, () => console.log(`Usage widget data source listening on http://${host}:${port}/v1/usage`));

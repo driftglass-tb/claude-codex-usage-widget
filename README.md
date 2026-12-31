@@ -2,6 +2,12 @@
 
 A live usage widget for [Driftglass](https://github.com/driftglass-tb/driftglass). It reads local usage snapshots from Claude Code and Codex through a small localhost reader. The reader does not use or store account tokens, and it never reads prompts or conversation text.
 
+## Native widget
+
+Versions of Driftglass after 0.6.0 can draw the widget themselves: turn the extension on, then choose **Widgets → Add widget → AI usage limits → Open**. It opens in a window of its own. Driftglass runs `server.mjs --once` every 30 seconds while that window is open, so there's no reader in the background and nothing starts with Windows. Connecting Claude Code works as described below.
+
+The rest of this page is about the widget in the widgets panel, which works in every version.
+
 ## Requirements
 
 - Windows 11 with Driftglass
