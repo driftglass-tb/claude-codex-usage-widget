@@ -84,6 +84,17 @@ test('Claude without quota fields is unavailable, not unconfigured, and keeps an
   assert.equal(claude.status, 'available');
 });
 
+test('--once prints the same as the reader, and stops', async t => {
+  const { env } = await temporary(t);
+  await writeCodex(env, 'native', [[minutesAgo(10), quota(36, 10080, epochIn(5000))]]);
+  const { status, stdout } = spawnSync(process.execPath, [script('server.mjs'), '--once'], { env, encoding: 'utf8', timeout: 9000 });
+  assert.equal(status, 0);
+  const { updatedAt, ...once } = JSON.parse(stdout);
+  const { updatedAt: later, ...served } = await read(t, env);
+  assert.deepEqual(once, served);
+  assert.equal(once.codex.long.usedPercent, 36);
+});
+
 for (const [name, mark] of [['without', ''], ['with', '\ufeff']]) {
   test(`Windows PowerShell keeps accents in Claude settings ${name} a byte-order mark`, { skip: process.platform !== 'win32' }, async t => {
     const { folder, env } = await temporary(t);

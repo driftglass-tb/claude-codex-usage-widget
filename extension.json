@@ -1,10 +1,16 @@
 {
   "name": "Claude & Codex usage",
   "description": "Show Claude Code and Codex usage limits in Widgets, with a small reader that starts with Windows; requires Node.js 18 or newer",
-  "version": "1.4",
+  "version": "1.5",
   "author": "Driftglass",
   "icon": "E9D9",
   "runsPrograms": true,
+  "widgets": [
+    { "id": "usage", "title": "AI usage limits", "detail": "Claude Code and Codex, without a background reader", "card": "usage.json" }
+  ],
+  "providers": [
+    { "id": "limits", "run": "node.exe", "arguments": ["server.mjs", "--once"] }
+  ],
   "commands": [
     { "title": "Claude usage limits widget", "words": "codex usage limits quota add install", "run": "install.ps1" },
     { "title": "Turn off Claude usage reader", "words": "codex stop disable startup autostart sign in", "run": "install.ps1", "arguments": ["-TurnOff"] },
